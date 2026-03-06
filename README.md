@@ -79,7 +79,7 @@ root_agent (根 Agent)
 ### 1. 克隆项目
 
 ```bash
-git clone https://github.com/your-username/smart-order.git
+git clone https://github.com/JialinWan000/SmartOrder.git
 cd smart-order
 ```
 
