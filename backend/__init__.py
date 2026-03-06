@@ -1,4 +1,4 @@
 """
-Buy A Coffee - 多 Agent 咖啡订购系统后端
+SmartOrder - 多 Agent 智能点单系统后端
 """
 

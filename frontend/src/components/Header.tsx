@@ -68,9 +68,9 @@ export default function Header() {
             </div>
             <div>
               <h1 className='text-2xl font-display font-bold tracking-wide'>
-                Buy A Coffee
+                SmartBrew Coffee
               </h1>
-              <p className='text-cream-300 text-sm'>希希咖啡 · 智能点单助手</p>
+              <p className='text-cream-300 text-sm'>SmartBrew Coffee · 智能点单助手</p>
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 """
 配置文件
 
-Buy A Coffee 多 Agent 系统配置
+SmartOrder 多 Agent 系统配置
 
 支持以下独立服务：
 1. 咖啡店后端 API (COFFEE_API_PORT) - 提供咖啡店 REST API
@@ -29,16 +29,24 @@ def get_env_with_default(default_value: str, *env_names: str) -> str:
     return default_value
 
 
-# AgentRun 集成能力
-COFFEE_TOOLSET_NAME = get_env_with_default("", "COFFEE_TOOLSET_NAME")
-DELIVERY_TOOLSET_NAME = get_env_with_default("", "DELIVERY_TOOLSET_NAME")
-from agentrun.integration.google_adk import model, toolset
+# ==================== LLM 模型配置 ====================
+# 支持任何 OpenAI 兼容的模型服务（通义千问、DeepSeek、OpenAI 等）
+MODEL_NAME = get_env_with_default("qwen-max", "MODEL_NAME", "GOOGLE_MODEL")
 
-MODEL_NAME = get_env_with_default("", "MODEL_NAME")
-AGENTRUN_MODEL_NAME = get_env_with_default("", "AGENTRUN_MODEL_NAME")
-DEFAULT_LLM = model(AGENTRUN_MODEL_NAME, model=MODEL_NAME)
-COFFEE_TOOLSET = toolset(COFFEE_TOOLSET_NAME) if COFFEE_TOOLSET_NAME else []
-DEVELIVERY_TOOLSET = toolset(DELIVERY_TOOLSET_NAME) if DELIVERY_TOOLSET_NAME else []
+# 尝试使用 Google ADK 原生模型配置
+try:
+    from agentrun.integration.google_adk import model, toolset
+    COFFEE_TOOLSET_NAME = get_env_with_default("", "COFFEE_TOOLSET_NAME")
+    DELIVERY_TOOLSET_NAME = get_env_with_default("", "DELIVERY_TOOLSET_NAME")
+    AGENTRUN_MODEL_NAME = get_env_with_default("", "AGENTRUN_MODEL_NAME")
+    DEFAULT_LLM = model(AGENTRUN_MODEL_NAME, model=MODEL_NAME)
+    COFFEE_TOOLSET = toolset(COFFEE_TOOLSET_NAME) if COFFEE_TOOLSET_NAME else []
+    DELIVERY_TOOLSET = toolset(DELIVERY_TOOLSET_NAME) if DELIVERY_TOOLSET_NAME else []
+except ImportError:
+    # 没有安装 agentrun-sdk，使用模型名称字符串即可（Google ADK 原生支持）
+    DEFAULT_LLM = MODEL_NAME
+    COFFEE_TOOLSET = []
+    DELIVERY_TOOLSET = []
 
 # 项目根目录
 BASE_DIR = Path(__file__).parent.parent
@@ -61,7 +69,7 @@ API_HOST = get_env_with_default(
 # 各服务端口配置
 GATEWAY_PORT = int(
     get_env_with_default(
-        "8000", "GATEWAY_PORT", "FC_SERVER_PORT", "FC_CUSTOM_LISTEN_PORT"
+        "8010", "GATEWAY_PORT", "FC_SERVER_PORT", "FC_CUSTOM_LISTEN_PORT"
     )
 )  # 主网关/Agent
 COFFEE_API_PORT = int(
@@ -86,7 +94,7 @@ DELIVERY_A2A_PORT = int(
 )  # 配送 Agent A2A
 
 
-A2A_URLS = get_env_with_default("", "A2A_URLS").split(",") or []
+# A2A_URLS = get_env_with_default("", "A2A_URLS").split(",") or []
 
 # 服务 URL 配置（用于服务间调用）
 COFFEE_API_URL = os.getenv("COFFEE_API_URL", f"http://localhost:{COFFEE_API_PORT}")
@@ -96,3 +104,5 @@ DELIVERY_API_URL = os.getenv(
 
 COFFEE_A2A_URL = os.getenv("COFFEE_A2A_URL", f"http://localhost:{COFFEE_A2A_PORT}")
 DELIVERY_A2A_URL = os.getenv("DELIVERY_A2A_URL", f"http://localhost:{COFFEE_A2A_PORT}")
+
+A2A_URLS = [COFFEE_A2A_URL,DELIVERY_A2A_URL]

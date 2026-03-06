@@ -1,5 +1,5 @@
 """
-希希咖啡店 REST API
+SmartBrew 咖啡店 REST API
 """
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -7,7 +7,7 @@ from typing import Optional
 
 from .database import coffee_db
 
-router = APIRouter(tags=["希希咖啡"])
+router = APIRouter(tags=["SmartBrew 咖啡"])
 
 
 class OrderItem(BaseModel):
@@ -51,9 +51,7 @@ async def get_product(product_id: int):
 @router.post("/orders")
 async def create_order(request: CreateOrderRequest):
     """创建订单"""
-    print(0000)
     items = [item.model_dump() for item in request.items]
-    print(1234)
     order = await coffee_db.create_order(
         items=items,
         customer_name=request.customer_name,
@@ -61,8 +59,6 @@ async def create_order(request: CreateOrderRequest):
         customer_address=request.customer_address,
         notes=request.notes,
     )
-    print(7890)
-    print(order)
 
     return {
         "success": True,

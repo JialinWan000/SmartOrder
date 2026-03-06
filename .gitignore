@@ -1,14 +1,46 @@
+# ==================== 环境配置 ====================
 .env
-.venv
+backend/.env
 
-node_modules
-
+# ==================== Python ====================
+.venv/
+venv/
 *.pyc
 __pycache__/
-*.db
+*.egg-info/
+dist/
+build/
 
-backend/python
+# ==================== Node ====================
+node_modules/
+frontend/dist/
+
+# ==================== 数据库（运行时生成） ====================
+data/*.db
+
+# ==================== 构建 / 部署产物 ====================
 s_test.yaml
+backend/python
+src/
 
-src
-temp
+# ==================== 阿里云部署配置（开源不需要） ====================
+s.yaml
+publish.yaml
+coffee.yaml
+delivery.yaml
+prewarm.sh
+
+# ==================== Docker ====================
+*.tar
+
+# ==================== IDE ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*.code-workspace
+
+# ==================== OS ====================
+.DS_Store
+Thumbs.db
+*.log

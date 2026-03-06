@@ -26,7 +26,7 @@ def create_delivery_order(
     delivery_address: str,
     customer_name: str,
     customer_phone: str,
-    pickup_address: str = "希希咖啡店（人民路88号）",
+    pickup_address: str = "SmartBrew 咖啡店（人民路88号）",
     notes: Optional[str] = None,
 ) -> dict:
     """
@@ -39,7 +39,7 @@ def create_delivery_order(
         delivery_address: 配送地址
         customer_name: 收货人姓名
         customer_phone: 收货人电话
-        pickup_address: 取货地址（默认希希咖啡店）
+        pickup_address: 取货地址（默认 SmartBrew 咖啡店）
         notes: 配送备注
 
     Returns:

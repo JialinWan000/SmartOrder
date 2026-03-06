@@ -1,5 +1,5 @@
 """
-送了么配送 REST API
+FlashGo 配送 REST API
 """
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -7,13 +7,13 @@ from typing import Optional
 
 from .database import delivery_db, DELIVERY_STATUS
 
-router = APIRouter(tags=["送了么配送"])
+router = APIRouter(tags=["FlashGo 配送"])
 
 
 class CreateDeliveryRequest(BaseModel):
     """创建配送请求"""
     order_id: int
-    pickup_address: str = "希希咖啡店（人民路88号）"
+    pickup_address: str = "SmartBrew 咖啡店（人民路88号）"
     delivery_address: str
     customer_name: str
     customer_phone: str

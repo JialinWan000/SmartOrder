@@ -1,0 +1,9 @@
+apiVersion: 1
+
+dashboards:
+  - name: buy-me-a-coffee
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards

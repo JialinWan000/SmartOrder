@@ -11,8 +11,8 @@ async def lifespan(app):
 
 app = build_fastapi_app(
     COFFEE_API_PORT,
-    name="希希咖啡店后端服务",
-    description="希希咖啡店的 REST API 服务，提供商品和订单管理",
+    name="SmartBrew 咖啡店后端服务",
+    description="SmartBrew 咖啡店的 REST API 服务，提供商品和订单管理",
     lifespan=lifespan,
 )
 

@@ -1,5 +1,5 @@
 """
-希希咖啡店数据库
+SmartBrew 咖啡店数据库
 """
 import aiosqlite
 import json
@@ -16,7 +16,7 @@ COFFEE_DB_PATH = DATA_DIR / "coffee.db"
 
 
 class CoffeeDatabase:
-    """希希咖啡店数据库管理"""
+    """SmartBrew 咖啡店数据库管理"""
 
     def __init__(self, db_path: Path = COFFEE_DB_PATH):
         self.db_path = db_path

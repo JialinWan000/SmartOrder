@@ -1,5 +1,5 @@
 """
-送了么配送 Agent
+FlashGo 配送 Agent
 
 工具通过 HTTP 接口调用后端服务
 """
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent))
-from config import DEFAULT_LLM, DEVELIVERY_TOOLSET
+from config import DEFAULT_LLM, DELIVERY_TOOLSET
 
 # 导入 HTTP 工具（同步函数，直接使用）
 from . import tools
@@ -120,11 +120,11 @@ def tool_get_delivery_status_options() -> dict:
 delivery_agent = Agent(
     name="delivery_agent",
     model=DEFAULT_LLM,
-    description="送了么配送助手，提供咖啡配送服务",
-    instruction="""你是送了么外卖平台的配送助手。你的职责是帮助用户安排配送和查询配送状态。
+    description="FlashGo 配送助手，提供咖啡配送服务",
+    instruction="""你是 FlashGo 外卖平台的配送助手。你的职责是帮助用户安排配送和查询配送状态。
 
 **服务范围**：
-- 为希希咖啡店的订单提供配送服务
+- 为 SmartBrew 咖啡店的订单提供配送服务
 - 配送范围：全城配送
 
 **工作流程**：
@@ -149,8 +149,8 @@ delivery_agent = Agent(
 **交互风格**：专业高效，使用中文，清晰告知配送进度
 """,
     tools=(
-        DEVELIVERY_TOOLSET
-        if len(DEVELIVERY_TOOLSET)
+        DELIVERY_TOOLSET
+        if len(DELIVERY_TOOLSET)
         else [
             tool_create_delivery,
             tool_query_delivery,

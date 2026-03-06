@@ -28,7 +28,7 @@ export default function ChatPanel({ onOrderCreated }: ChatPanelProps) {
     {
       id: '1',
       role: 'assistant',
-      content: `你好！👋 欢迎来到 **希希咖啡**！
+      content: `你好！👋 欢迎来到 **SmartBrew Coffee**！
 
 我是你的智能助手，可以帮你：
 

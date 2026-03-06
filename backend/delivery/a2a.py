@@ -20,7 +20,7 @@ async def lifespan(app):
 
 
 app = build_fastapi_app(
-    DELIVERY_A2A_PORT, name="送了么配送服务 Agent", lifespan=lifespan
+    DELIVERY_A2A_PORT, name="FlashGo 配送服务 Agent", lifespan=lifespan
 )
 
 if __name__ == "__main__":

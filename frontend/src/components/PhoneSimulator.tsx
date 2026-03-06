@@ -68,7 +68,7 @@ export default function PhoneSimulator({
 - 查询天气
 - 查询时间
 
-我已连接到希希咖啡店与送了么配送服务，可以帮你完成以下任务：
+我已连接到 SmartBrew 咖啡店与 FlashGo 配送服务，可以帮你完成以下任务：
 - ☕ 点咖啡、查菜单
 - 📋 查询订单状态
 - 🛵 安排外卖配送
@@ -482,10 +482,10 @@ export default function PhoneSimulator({
           {/* App 标题栏 */}
           <div className='bg-gradient-to-r from-amber-600 to-orange-600 px-4 pb-2 pt-0.5 flex-shrink-0'>
             <h2 className='text-white text-base font-bold flex items-center gap-2'>
-              寒小艾智能助手
+              SmartFlow 智能助手
             </h2>
             <p className='text-amber-100 text-[10px]'>
-              函数计算 AI 助手，帮助您完成一切工作
+              多 Agent AI 助手，帮助您完成点单和配送
             </p>
           </div>
 

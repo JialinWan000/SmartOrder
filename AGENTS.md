@@ -4,7 +4,7 @@
 
 ## 项目概述
 
-**Buy A Coffee** 是一个基于 Google ADK (Agent Development Kit) 的多 Agent 系统，实现智能咖啡订购和配送服务。项目展示了 A2A (Agent-to-Agent) 协作、工具调用 (Tool Calling)、多系统协同等 AI Agent 核心能力。
+**SmartOrder** 是一个基于 Google ADK (Agent Development Kit) 的多 Agent 系统，实现智能咖啡订购和配送服务。项目展示了 A2A (Agent-to-Agent) 协作、工具调用 (Tool Calling)、多系统协同等 AI Agent 核心能力。
 
 ### 技术栈
 
@@ -21,16 +21,16 @@
 ## 目录结构
 
 ```
-buy-a-coffee/
+smart-order/
 ├── backend/
-│   ├── main.py              # 主入口（统一部署）
-│   ├── run_all.py           # 分布式部署启动脚本
 │   ├── config.py            # 全局配置
 │   │
 │   ├── shared/              # 共享模块
 │   │   ├── __init__.py
+│   │   ├── a2a.py           # A2A 协议工具
 │   │   ├── database.py      # 共享数据库基础设施
 │   │   ├── http_client.py   # HTTP 客户端（工具调用后端 API）
+│   │   ├── server.py        # FastAPI 应用构建 + Prometheus 指标
 │   │   └── utils.py         # 共享工具
 │   │
 │   ├── assistant/           # 助手服务
@@ -38,7 +38,7 @@ buy-a-coffee/
 │   │   ├── agent.py         # Assistant Agent（天气、时间、提醒）
 │   │   └── tools.py         # 助手工具
 │   │
-│   ├── coffee/              # 希希咖啡服务 ☕
+│   ├── coffee/              # SmartBrew 咖啡服务 ☕
 │   │   ├── __init__.py
 │   │   ├── main.py          # 独立后端 API 入口 (端口 8001)
 │   │   ├── a2a.py           # 独立 A2A Agent 入口 (端口 8003)
@@ -47,7 +47,7 @@ buy-a-coffee/
 │   │   ├── database.py      # 咖啡店数据库
 │   │   └── tools.py         # 咖啡相关工具（通过 HTTP 调用后端）
 │   │
-│   ├── delivery/            # 送了么配送服务 🛵
+│   ├── delivery/            # FlashGo 配送服务 🛵
 │   │   ├── __init__.py
 │   │   ├── main.py          # 独立后端 API 入口 (端口 8002)
 │   │   ├── a2a.py           # 独立 A2A Agent 入口 (端口 8004)
@@ -58,7 +58,7 @@ buy-a-coffee/
 │   │
 │   └── gateway/             # 网关服务 🌐
 │       ├── __init__.py
-│       ├── main.py          # 主网关入口 (端口 8000)
+│       ├── main.py          # 主网关入口 (端口 8010)
 │       └── agent.py         # Root Agent（通过 A2A 调用子 Agent）
 │
 ├── frontend/
@@ -67,27 +67,13 @@ buy-a-coffee/
 │       ├── App.tsx          # 主应用组件
 │       └── main.tsx         # 入口文件
 │
+├── observability/           # Prometheus + Grafana 监控
+│   ├── docker-compose.yml
+│   ├── prometheus.yml
+│   └── grafana/
+│
 └── data/                    # SQLite 数据库文件（运行时生成）
 ```
-
-## 部署模式
-
-### 1. 统一部署（默认）
-
-所有服务在同一个进程中运行，适合开发和演示：
-
-```bash
-cd backend
-python main.py
-```
-
-服务启动后：
-- API 文档: http://localhost:8000/docs
-- 聊天接口: http://localhost:8000/api/chat/stream
-- 咖啡 API: http://localhost:8000/api/coffee
-- 配送 API: http://localhost:8000/api/delivery
-- 咖啡 Agent Card: http://localhost:8000/agents/coffee/.well-known/agent.json
-- 配送 Agent Card: http://localhost:8000/agents/delivery/.well-known/agent.json
 
 ### 2. 分布式部署
 
@@ -113,20 +99,20 @@ python -m coffee.a2a
 # 4. 启动配送 Agent A2A (端口 8004)
 python -m delivery.a2a
 
-# 5. 启动主网关 (端口 8000)
+# 5. 启动主网关 (端口 8010)
 DEPLOY_MODE=distributed python -m gateway.main
 ```
 
 服务架构：
 
-```
+```r
 ┌─────────────────────────────────────────────────────────────┐
 │                     前端 (localhost:5173)                    │
 └─────────────────────────────────────────────────────────────┘
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                 主网关 (localhost:8000)                      │
+│                 主网关 (localhost:8010)                      │
 │                     Root Agent                               │
 │                         │                                    │
 │    ┌────────────────────┼────────────────────┐              │
@@ -285,7 +271,7 @@ agent = Agent(
 
 ## API 端点
 
-### 网关 API (端口 8000)
+### 网关 API (端口 8010)
 
 | 端点 | 方法 | 描述 |
 |------|------|------|
@@ -293,7 +279,7 @@ agent = Agent(
 | `/api/chat/stream` | POST | SSE 流式聊天 |
 | `/api/copilotkit` | POST | CopilotKit 兼容接口 |
 
-### 咖啡店 API (端口 8001 或 8000)
+### 咖啡店 API (端口 8001)
 
 | 端点 | 方法 | 描述 |
 |------|------|------|
@@ -304,7 +290,7 @@ agent = Agent(
 | `/api/coffee/orders/{id}` | GET | 获取订单详情 |
 | `/api/coffee/orders/{id}/status` | PUT | 更新订单状态 |
 
-### 配送 API (端口 8002 或 8000)
+### 配送 API (端口 8002)
 
 | 端点 | 方法 | 描述 |
 |------|------|------|
@@ -319,7 +305,7 @@ agent = Agent(
 | 变量 | 必需 | 默认值 | 描述 |
 |------|------|--------|------|
 | `DEPLOY_MODE` | ❌ | unified | 部署模式：unified/distributed |
-| `GATEWAY_PORT` | ❌ | 8000 | 主网关端口 |
+| `GATEWAY_PORT` | ❌ | 8010 | 主网关端口 |
 | `COFFEE_API_PORT` | ❌ | 8001 | 咖啡店后端端口 |
 | `DELIVERY_API_PORT` | ❌ | 8002 | 配送后端端口 |
 | `COFFEE_A2A_PORT` | ❌ | 8003 | 咖啡店 A2A 端口 |
@@ -328,12 +314,10 @@ agent = Agent(
 | `DELIVERY_API_URL` | ❌ | http://localhost:8002 | 配送后端 URL |
 | `COFFEE_A2A_URL` | ❌ | http://localhost:8003 | 咖啡店 A2A URL |
 | `DELIVERY_A2A_URL` | ❌ | http://localhost:8004 | 配送 A2A URL |
-| `GOOGLE_API_KEY` | ✅* | - | Google AI API 密钥 |
+| `GOOGLE_API_KEY` | ✅ | - | Google AI API 密钥（或其他 LLM 提供商的 Key） |
 | `GOOGLE_MODEL` | ❌ | gemini-2.0-flash | 模型名称 |
 | `API_HOST` | ❌ | 0.0.0.0 | 监听地址 |
 | `FRONTEND_URL` | ❌ | http://localhost:5173 | 前端 URL |
-
-*如果使用 AgentRun 集成则不需要
 
 ## 调试技巧
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { CopilotKit } from '@copilotkit/react-core';
+// import { CopilotKit } from '@copilotkit/react-core';
 import '@copilotkit/react-ui/styles.css';
 import PhoneSimulator from './components/PhoneSimulator';
 import AdminPanel from './components/AdminPanel';
@@ -288,7 +288,7 @@ function App() {
   }, [agentsLoading, adminLoading, agents]);
 
   return (
-    <CopilotKit runtimeUrl={`${ENDPOINT}/api/copilotkit`}>
+    // <CopilotKit runtimeUrl={`${ENDPOINT}/api/copilotkit`}>
       <div className='h-screen flex flex-col overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900'>
         {/* 顶部标题栏 - 简化版 */}
         <header className='relative z-10 px-8 py-4 bg-gradient-to-r from-slate-900/80 to-slate-800/80 backdrop-blur-sm border-b border-slate-700/50'>
@@ -308,18 +308,17 @@ function App() {
               </div>
               <div>
                 <h1 className='text-2xl font-bold text-white tracking-tight'>
-                  希希咖啡店
+                  SmartBrew Coffee
                 </h1>
                 <p className='text-slate-400 text-sm'>
-                  多 Agent 咖啡点单与配送系统
+                  多 Agent 智能点单与配送系统
                 </p>
               </div>
             </div>
 
             {/* 右侧留空或放其他内容 */}
             <div className='text-slate-400 text-sm'>
-              Powered by <b>AgentRun</b> + Google ADK + A2A Protocol + AGUI +
-              CopliotKit
+              Powered by Google ADK + A2A Protocol + CopilotKit
             </div>
           </div>
         </header>
@@ -424,7 +423,7 @@ function App() {
           />
         )}
       </div>
-    </CopilotKit>
+    // </CopilotKit>
   );
 }
 

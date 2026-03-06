@@ -20,8 +20,7 @@ def create_root_agent(
     创建根 Agent（A2A 模式）
 
     Args:
-        coffee_a2a_url: 咖啡服务 A2A Agent Card URL
-        delivery_a2a_url: 配送服务 A2A Agent Card URL
+        a2a_urls: A2A 服务的 Agent Card URL 列表
 
     Returns:
         配置好的根 Agent
@@ -45,7 +44,7 @@ def create_root_agent(
     # print(f"✅ 咖啡服务 A2A: {coffee_a2a_url}")
     # print(f"✅ 配送服务 A2A: {delivery_a2a_url}")
 
-    system_instruction = """你是寒小艾智能助手系统的入口。你管理三个专业助手：
+    system_instruction = """你是 SmartFlow 智能助手系统的入口。你管理三个专业助手：
 
 1. **日常助手**（assistant_agent）
    - 查询天气
@@ -53,20 +52,20 @@ def create_root_agent(
    - 设置提醒
    - 管理日程
 
-2. **希希咖啡**- 通过 A2A 协议调用
+2. **SmartBrew 咖啡**- 通过 A2A 协议调用
    - 查看菜单
    - 点咖啡下单
    - 查询订单状态
 
-3. **送了么配送**- 通过 A2A 协议调用
+3. **FlashGo 配送**- 通过 A2A 协议调用
    - 安排配送
    - 查询配送状态
 
 **工作方式**：
 - 根据用户意图，将请求转发给合适的助手
 - 天气、时间、提醒、日程相关 → 日常助手
-- 点咖啡、查菜单、查订单 → 希希咖啡
-- 配送、外卖 → 送了么配送
+- 点咖啡、查菜单、查订单 → SmartBrew 咖啡
+- 配送、外卖 → FlashGo 配送
 - 一般性问题可以直接回答
 
 **交互风格**：

@@ -11,8 +11,8 @@ async def lifespan(app):
 
 app = build_fastapi_app(
     DELIVERY_API_PORT,
-    name="送了么配送后端服务",
-    description="送了么配送的 REST API 服务，提供订单管理",
+    name="FlashGo 配送后端服务",
+    description="FlashGo 配送的 REST API 服务，提供订单管理",
     lifespan=lifespan,
 )
 

@@ -29,6 +29,8 @@ import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+# 新增：用于兼容 CopilotKit runtime 的宽松请求体
+from pydantic import ConfigDict
 from sse_starlette.sse import EventSourceResponse
 
 from google.adk.agents.run_config import RunConfig, StreamingMode
@@ -41,6 +43,8 @@ from config import (
     COFFEE_API_URL,
     DELIVERY_API_URL,
 )
+
+print(A2A_URLS)
 
 # A2A 相关导入
 from google.adk.runners import Runner
@@ -79,6 +83,15 @@ class CopilotKitRequest(BaseModel):
 
     messages: list[CopilotKitMessage]
     threadId: Optional[str] = None
+
+
+# 新增：兼容 CopilotKit runtime (method=info 等) 的请求模型（允许额外字段）
+class CopilotKitRuntimeRequest(BaseModel):
+    """CopilotKit runtime 请求（最小兼容）"""
+
+    model_config = ConfigDict(extra="allow")
+
+    method: Optional[str] = None
 
 
 # ==================== 辅助函数 ====================
@@ -132,8 +145,8 @@ async def lifespan(app: FastAPI):
 
 app = build_fastapi_app(
     port=PORT,
-    name="Buy A Coffee 网关服务",
-    description="多 Agent 咖啡订购系统的主网关，整合所有服务",
+    name="SmartOrder 网关服务",
+    description="多 Agent 智能点单系统的主网关，整合所有服务",
     lifespan=lifespan,
 )
 
@@ -506,10 +519,62 @@ async def chat_stream(request: ChatRequest):
 
 
 @app.post("/api/copilotkit")
-async def copilotkit_chat(request: CopilotKitRequest):
-    """CopilotKit 兼容接口"""
+async def copilotkit_chat(request: Request):
+    """CopilotKit 兼容接口（最小 runtime 兼容 + 原聊天接口）"""
+
+    # CopilotKit runtime 会先探测 method=info
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = None
+
+    if isinstance(payload, dict):
+        runtime_req = CopilotKitRuntimeRequest(**payload)
+        if (runtime_req.method or "").lower() == "info":
+            # 最小 info 响应：确保前端 useAgent('default') 不会报 "No agents registered"
+            # 说明：不同 CopilotKit 版本字段可能略有差异，这里返回一个尽可能宽松的结构。
+            agent_obj = {
+                "name": "default",
+                "id": "default",
+                "agentId": "default",
+                "description": "Gateway default agent",
+            }
+
+            return {
+                "success": True,
+                "method": "info",
+                "runtime": {
+                    "name": "smart-order",
+                    "version": "1.0.0",
+                },
+                # 兼容：agents 可能被当作数组
+                "agents": [agent_obj],
+                # 兼容：agents 可能被当作 name->agent 的 map
+                "agentsByName": {"default": agent_obj},
+                "agents_by_name": {"default": agent_obj},
+                # 兼容：agents 可能被当作 id->agent 的 map
+                "agentsById": {"default": agent_obj},
+                "agents_by_id": {"default": agent_obj},
+                # 一些 SDK 可能读取 defaultAgent / default_agent
+                "defaultAgent": "default",
+                "default_agent": "default",
+            }
+
+    # 否则按原先的 messages 协议处理（如果 payload 不匹配会抛 422，这里显式给出更清晰错误）
+    try:
+        ck_req = CopilotKitRequest(**(payload or {}))
+    except Exception as e:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": "Invalid CopilotKit request payload",
+                "detail": str(e),
+                "hint": "Expected either {method: 'info'} or {messages: [...], threadId?: string}",
+            },
+        )
+
     user_message = ""
-    for msg in reversed(request.messages):
+    for msg in reversed(ck_req.messages):
         if msg.role == "user":
             user_message = msg.content
             break
@@ -520,7 +585,7 @@ async def copilotkit_chat(request: CopilotKitRequest):
             content={"error": "No user message found"},
         )
 
-    session_id = request.threadId or str(uuid.uuid4())
+    session_id = ck_req.threadId or str(uuid.uuid4())
 
     runner = Runner(
         agent=get_root_agent(),

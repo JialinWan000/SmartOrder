@@ -1,151 +1,237 @@
-# 希希咖啡店 - 多 Agent 协同模板
+# SmartOrder — 基于 A2A 协议的多 Agent 智能点单系统
 
-## 模板概述
+<p align="center">
+  <img src="frontend/public/logo.png" width="120" alt="SmartOrder Logo" />
+</p>
 
-**希希咖啡店**是基于 Google ADK 框架构建的 A2A（Agent-to-Agent）协议多 Agent 协同案例模板。该模板展示了如何通过标准化的 A2A 协议，让通用智能体（寒小艾）与业务领域 Agent（希希咖啡店、送了么配送）实现无缝协同，并将业务后端服务通过 OpenAPI 快速集成。
+<p align="center">
+  <b>Multi-Agent Collaborative Ordering System with A2A Protocol</b>
+</p>
 
-**适用场景：**
-- 多业务系统 Agent 协同
-- 通用 AI 助手能力扩展
-- 企业级服务集成
-- 云原生 Agent 应用
+<p align="center">
+  <img src="https://img.shields.io/badge/Google%20ADK-Agent%20Framework-blue" />
+  <img src="https://img.shields.io/badge/A2A-Protocol-green" />
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688" />
+  <img src="https://img.shields.io/badge/React-Frontend-61dafb" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow" />
+</p>
 
-**核心功能：**
-- A2A 协议 Agent 通信
-- OpenAPI 业务接口集成
-- 云原生弹性部署
+---
 
-## 技术架构
+## ✨ 项目亮点
 
-**使用框架：** Google ADK（Agent Development Kit）
+- 🤖 **A2A 协议通信** — 使用 Google 提出的 Agent-to-Agent 标准协议，实现 Agent 间服务发现与能力协商
+- 🧠 **多 Agent 分层架构** — Root Agent 基于意图自动路由至领域 Agent（咖啡/配送/助手）
+- 🔧 **Tool Calling + OpenAPI** — Agent 工具通过 HTTP 调用后端 REST API，实现 Agent 与业务逻辑解耦
+- 📡 **SSE 流式响应** — 实时渲染 Agent 思考过程、工具调用和 Agent 转移
+- 📊 **Prometheus + Grafana** — 全链路可观测，监控 HTTP 请求 QPS、延迟和错误率
+- 🐳 **云原生部署** — 支持统一/分布式两种模式，Docker 容器化
 
-**架构组件：**
+> **� 设计思考**
+>
+> 1. **微服务化 Agent** — 通过 A2A 协议将不同能力的 Agent 拆分为独立服务，方便团队协作与独立迭代
+> 2. **API 即工具** — Agent 不直接读写数据库，而是通过 REST API 通信，保证安全性并复用业务代码
+> 3. **流式反馈** — Agent 思考较慢时，通过 SSE 提供即时中间状态，是提升 AI 应用体验的关键
 
-| 组件 | 部署方式 | 说明 |
-|------|---------|------|
-| 前端 | 函数计算（自定义运行时） | 用户交互界面 |
-| 寒小艾（主 Agent） | AgentRun 镜像部署 | 核心协调者，通用智能体 |
-| 希希咖啡店 Agent | AgentRun 镜像部署 | 咖啡点单业务 Agent |
-| 希希咖啡店后端 | 函数计算镜像部署 | 咖啡店业务逻辑，OpenAPI 接口 |
-| 送了么 Agent | AgentRun 镜像部署 | 配送业务 Agent |
-| 送了么后端 | 函数计算镜像部署 | 配送业务逻辑，OpenAPI 接口 |
+## 📐 系统架构
 
-**技术要求：**
-- 支持 A2A 协议的 Agent 通信
-- 后端服务提供 OpenAPI 规范接口
-- 支持自定义大语言模型选择
+### Agent 层级
 
-## 功能说明
-
-### 主要功能模块
-
-1. **通用对话**：寒小艾提供基础 AI 对话能力
-2. **咖啡点单**：调用希希咖啡店 Agent，通过 OpenAPI 访问后端服务
-3. **配送服务**：调用送了么 Agent，通过 OpenAPI 访问配送系统
-4. **全流程协同**：支持"咨询 → 下单 → 配送"完整业务链路
-
-### Agent 能力
-
-- **服务发现**：通过 A2A 协议连接业务 Agent
-- **工具调用**：通过 FunctionAI Toolset 集成后端 OpenAPI 服务
-- **能力组合**：灵活组合多个 Agent 和后端服务
-
-
-## 配置指南
-
-### 模型配置
-
-在 AgentRun 控制台统一配置大语言模型，自动同步到所有 Agent：
-- 在"模型管理"中添加模型（OpenAI、通义千问、文心一言等）
-- 配置模型参数（温度、最大 Token、超时时间等）
-- 为不同 Agent 分配合适的模型
-
-### 后端服务集成
-
-在控制台将后端服务集成到 FunctionAI Toolset：
-
-1. **部署后端服务到函数计算**
-   - 上传希希咖啡店后端镜像
-   - 上传送了么后端镜像
-   - 配置触发器和环境变量
-
-2. **录入 OpenAPI 规范**
-   - 在 FunctionAI Toolset 中导入后端的 OpenAPI 规范文件
-   - 系统自动解析并生成可调用的工具
-   - 可在线更新 OpenAPI 规范，无需重新部署
-
-### Agent 部署
-
-在 AgentRun 控制台部署各个 Agent：
-- 上传 Agent 镜像（寒小艾、希希咖啡店、送了么）
-- 配置 A2A 通信地址
-- 关联 FunctionAI Toolset 中的工具
-
-### 可观测配置
-
-自动启用平台可观测能力：
-- **Token 监控**：实时查看各 Agent 的模型调用 Token 消耗
-- **日志查询**：按 Agent、时间、请求 ID 筛选日志
-- **链路追踪**：可视化完整的 Agent 调用链路和耗时
-
-## 使用示例
-
-### 应用场景示例
-
-**场景一：咖啡咨询**
 ```
-用户："你们有什么咖啡？"
-寒小艾 → 希希咖啡店 Agent → 希希咖啡店后端（查询菜单）
-返回："我们有美式、拿铁、卡布奇诺..."
+root_agent (根 Agent)
+├── assistant_agent (日常助手) — 本地调用
+│   └── 工具: 天气查询、时间管理、提醒、日程
+│
+├── coffee_agent (咖啡服务) — A2A 远程调用
+│   └── 工具: 获取菜单、搜索商品、创建订单、查询订单
+│
+└── delivery_agent (配送服务) — A2A 远程调用
+    └── 工具: 创建配送、查询配送、更新状态
 ```
 
-**场景二：完整下单流程**
+### 服务架构
+
 ```
-用户："帮我点一杯大杯拿铁，配送到中关村大厦"
-寒小艾 → 希希咖啡店 Agent → 后端（创建订单）
-      → 送了么 Agent → 后端（创建配送单）
-返回："订单已确认，预计 30 分钟送达，配送费 5 元"
+┌─────────────────────────────────────────────────────────────┐
+│                     前端 (localhost:5173)                     │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│                   主网关 (localhost:8010)                      │
+│                        Root Agent                             │
+│          ┌─────────────────┼─────────────────┐               │
+│          ▼                 ▼                 ▼               │
+│     Assistant          A2A 调用          A2A 调用            │
+│      Agent                │                 │               │
+└───────────────────────────┼─────────────────┼───────────────┘
+                            │                 │
+            ┌───────────────┘                 └───────────────┐
+            ▼                                                 ▼
+  ┌──────────────────┐                          ┌──────────────────┐
+  │  咖啡 Agent A2A  │                          │  配送 Agent A2A  │
+  │  (localhost:8003) │                          │  (localhost:8004) │
+  └────────┬─────────┘                          └────────┬─────────┘
+           │ HTTP                                        │ HTTP
+           ▼                                             ▼
+  ┌──────────────────┐                          ┌──────────────────┐
+  │  咖啡后端 API    │                          │  配送后端 API    │
+  │  (localhost:8001) │                          │  (localhost:8002) │
+  └──────────────────┘                          └──────────────────┘
 ```
 
-### 部署示例
+## 🛠️ 技术栈
 
-**步骤一：部署后端服务**
-- 在函数计算控制台创建服务
-- 上传希希咖啡店和送了么后端镜像
-- 记录函数的公网地址
+| 层面 | 技术 |
+|------|------|
+| AI 框架 | Google ADK (Agent Development Kit) |
+| Agent 通信 | A2A (Agent-to-Agent) Protocol |
+| 后端 | FastAPI + SQLite + aiosqlite |
+| 流式响应 | SSE (Server-Sent Events) |
+| 前端 | React 18 + TypeScript + TailwindCSS |
+| AI 聊天组件 | CopilotKit |
+| 可观测性 | Prometheus + Grafana |
+| 部署 | Docker |
 
-**步骤二：录入 OpenAPI**
-- 在 AgentRun 的 FunctionAI Toolset 中导入 OpenAPI 规范
-- 验证接口可用性
+## 🚀 快速开始
 
-**步骤三：部署 Agent**
-- 在 AgentRun 创建 Agent 实例
-- 关联已录入的 Toolset 工具
-- 配置 A2A 通信
+### 前置要求
 
-**步骤四：部署前端**
-- 在函数计算部署前端镜像（自定义运行时）
-- 配置环境变量指向寒小艾 Agent
+- Python 3.11+
+- Node.js 18+
+- 一个 LLM API Key（支持通义千问 / DeepSeek / OpenAI / Gemini）
 
-## 常见问题
+### 1. 克隆项目
 
-**Q：如何更换大语言模型？**
-A：在 AgentRun 控制台"模型管理"中切换，配置会自动同步到所有 Agent，无需重启服务。
+```bash
+git clone https://github.com/your-username/smart-order.git
+cd smart-order
+```
 
-**Q：后端接口更新后如何处理？**
-A：在 FunctionAI Toolset 中重新导入更新后的 OpenAPI 规范，Agent 会自动使用最新接口定义。
+### 2. 配置环境变量
 
-**Q：如何排查 Agent 调用失败？**
-A：进入"可观测"模块，通过链路追踪功能定位失败环节，查看具体 Agent 或后端服务的错误日志。
+```bash
+cp .env.example backend/.env
+# 编辑 backend/.env，填入你的模型 API Key 和模型名称
+```
 
-**Q：函数计算的优势是什么？**
-A：按量付费，无请求时零成本；毫秒级弹性伸缩，自动应对流量高峰；无需管理服务器。
+### 3. 安装依赖
 
-**Q：Token 消耗如何优化？**
-A：通过可观测平台查看各 Agent 的 Token 使用情况，针对性优化 Prompt 或选择性价比更高的模型。
+```bash
+# Python 依赖
+pip install -r backend/requirements.txt
 
-**注意事项：**
-- 确保函数计算服务有足够的并发配额
-- 后端 OpenAPI 规范应符合标准格式
-- 建议为生产环境配置独立的模型实例
-- 关注 Agent 间调用的超时配置，避免链路过长
+# 前端依赖
+cd frontend && npm install
+```
+
+### 4. 启动服务
+
+**方式一：统一部署（推荐开发使用）**
+
+```bash
+# 终端 1 — 启动后端全部服务
+cd backend && python -m gateway.main
+
+# 终端 2 — 启动前端
+cd frontend && npm run dev
+```
+
+**方式二：分布式部署（模拟生产环境）**
+
+```bash
+make coffee-api        # 咖啡店 API     (:8001)
+make delivery-api      # 配送 API       (:8002)
+make coffee-agent      # 咖啡 A2A Agent (:8003)
+make delivery-agent    # 配送 A2A Agent (:8004)
+make gateway-agent     # 主网关         (:8010)
+make web               # 前端
+```
+
+### 5. 访问
+
+| 服务 | 地址 |
+|------|------|
+| 🌐 前端界面 | http://localhost:5173 |
+| 📖 API 文档 (Swagger) | http://localhost:8010/docs |
+| 📊 Grafana（可选） | http://localhost:3005（admin / admin） |
+
+## 📡 API 端点
+
+### 网关 (Gateway) — `:8010`
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/chat/stream` | POST | SSE 流式聊天 |
+| `/api/chat` | POST | 非流式聊天 |
+| `/api/agents` | GET | 获取已注册的 A2A Agent 列表 |
+
+### 咖啡店 API — `:8001`
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/coffee/products` | GET | 获取商品列表 |
+| `/api/coffee/orders` | POST | 创建订单 |
+| `/api/coffee/orders/{id}` | GET | 查询订单详情 |
+| `/api/coffee/orders/{id}/status` | PUT | 更新订单状态 |
+
+### 配送 API — `:8002`
+
+| 端点 | 方法 | 描述 |
+|------|------|------|
+| `/api/delivery/deliveries` | POST | 创建配送 |
+| `/api/delivery/deliveries/{id}` | GET | 查询配送详情 |
+| `/api/delivery/deliveries/{id}/status` | PUT | 更新配送状态 |
+
+## 📊 可观测性
+
+项目内置 Prometheus + Grafana 监控，开箱即用：
+
+```bash
+cd observability
+docker-compose up -d
+```
+
+- **Prometheus**：http://localhost:9090 — 自动抓取各服务 `/metrics`
+- **Grafana**：http://localhost:3005 — 预置 HTTP 监控 Dashboard（QPS / p95 延迟 / 5xx 错误率）
+
+详见 [observability/README.md](observability/README.md)。
+
+## 📁 项目结构
+
+```
+smart-order/
+├── backend/
+│   ├── gateway/        # 主网关 — Root Agent + SSE 聊天接口
+│   ├── coffee/         # 咖啡服务 — Agent + REST API + 数据库
+│   ├── delivery/       # 配送服务 — Agent + REST API + 数据库
+│   ├── assistant/      # 日常助手 — 天气/时间/提醒
+│   ├── shared/         # 公共模块 — A2A、HTTP 客户端、数据库基础设施、Prometheus
+│   └── config.py       # 全局配置
+├── frontend/           # React + TypeScript 前端
+├── observability/      # Prometheus + Grafana 监控
+├── data/               # SQLite 数据库（运行时生成）
+└── Makefile            # 开发常用命令
+```
+
+## 🔑 核心设计思路
+
+### 1. A2A 协议驱动的服务发现
+
+每个领域 Agent 暴露标准的 Agent Card（`/.well-known/agent-card.json`），Root Agent 通过 A2A 协议自动发现并调用远程服务。
+
+### 2. Agent 与业务逻辑解耦
+
+Agent 的工具（Tool）通过 HTTP 调用后端 REST API，而非直接操作数据库。Agent 层和业务层可以独立部署、独立演进。
+
+### 3. 分层路由
+
+Root Agent 根据用户意图，自动将请求路由到最合适的子 Agent，实现关注点分离。
+
+## 📄 License
+
+MIT License
+
+## 🤝 Contributing
+
+欢迎提交 Issue 和 Pull Request！

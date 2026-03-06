@@ -1,5 +1,5 @@
 """
-送了么配送数据库
+FlashGo 配送数据库
 """
 import aiosqlite
 from datetime import datetime
@@ -16,7 +16,7 @@ DELIVERY_DB_PATH = DATA_DIR / "delivery.db"
 
 
 class DeliveryDatabase:
-    """送了么配送数据库管理"""
+    """FlashGo 配送数据库管理"""
 
     # 模拟骑手列表
     DRIVERS = [

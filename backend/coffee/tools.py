@@ -166,10 +166,9 @@ def _normalize_order_items(items: list) -> List[Dict[str, Any]]:
 
     return normalized_items
 
-
 def get_menu(category: Optional[str] = None) -> dict:
     """
-    获取希希咖啡店菜单
+    获取 SmartBrew 咖啡店菜单
     
     通过 HTTP 调用: GET /api/coffee/products
 
@@ -209,7 +208,7 @@ def get_menu(category: Optional[str] = None) -> dict:
             "success": True,
             "menu": menu_by_category,
             "total_items": len(products),
-            "message": "这是希希咖啡店的菜单，请问您想点什么？",
+            "message": "这是 SmartBrew 咖啡店的菜单，请问您想点什么？",
         }
     except Exception as e:
         logger.error(f"🔧 [TOOL] get_menu 失败: {str(e)}")
